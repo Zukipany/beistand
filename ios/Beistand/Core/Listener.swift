@@ -25,10 +25,18 @@ final class Listener {
         let req = SFSpeechAudioBufferRecognitionRequest()
         req.shouldReportPartialResults = true
         if recognizer.supportsOnDeviceRecognition { req.requiresOnDeviceRecognition = true }
-        request = req
+        let session = AVAudioSession.sharedInstance()
+        if session.category != .playAndRecord && session.category != .record {
+            try? session.setCategory(.playAndRecord, mode: .default, options: [.defaultToSpeaker, .allowBluetoothHFP])
+        }
+        try? session.setActive(true)
         let input = engine.inputNode
+        let format = input.outputFormat(forBus: 0)
+        // No microphone or no permission gives a 0 Hz / 0 channel input, and installTap would abort the app.
+        guard AVAudioApplication.shared.recordPermission == .granted, format.sampleRate > 0, format.channelCount > 0 else { return }
+        request = req
         input.removeTap(onBus: 0)
-        input.installTap(onBus: 0, bufferSize: 1024, format: input.outputFormat(forBus: 0)) { buf, _ in
+        input.installTap(onBus: 0, bufferSize: 1024, format: format) { buf, _ in
             req.append(buf)
         }
         engine.prepare()

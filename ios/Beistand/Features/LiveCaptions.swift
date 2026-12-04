@@ -165,7 +165,7 @@ final class LiveCaptioner {
         try? s.setActive(true)
         let input = audio.inputNode
         let format = input.outputFormat(forBus: 0)
-        guard format.sampleRate > 0 else {
+        guard AVAudioApplication.shared.recordPermission == .granted, format.sampleRate > 0, format.channelCount > 0 else {
             problem = tr("No microphone found.", "Kein Mikrofon gefunden.")
             return
         }

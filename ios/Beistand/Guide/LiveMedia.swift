@@ -21,6 +21,10 @@ final class LiveAudio {
         let input = engine.inputNode
         try? input.setVoiceProcessingEnabled(true)   // echo cancellation; not available in every simulator
         let hw = input.outputFormat(forBus: 0)
+        // No microphone or no permission gives a 0 Hz / 0 channel input, and installTap would abort the app.
+        guard AVAudioApplication.shared.recordPermission == .granted, hw.sampleRate > 0, hw.channelCount > 0 else {
+            throw NSError(domain: "Beistand.LiveMedia", code: 1, userInfo: [NSLocalizedDescriptionKey: "No microphone available."])
+        }
         converter = AVAudioConverter(from: hw, to: inFormat)
 
         engine.attach(player)
