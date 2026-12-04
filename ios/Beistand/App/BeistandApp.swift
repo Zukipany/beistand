@@ -13,6 +13,7 @@ struct BeistandApp: App {
                 .environment(safety)
                 .environment(guide)
                 .dynamicTypeSize(.large ... .accessibility5)
+                .tint(Theme.accent)
         }
     }
 }

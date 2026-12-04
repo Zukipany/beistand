@@ -355,7 +355,7 @@ struct LiveCaptionsView: View {
             captions
             controls
         }
-        .background(Color(.systemBackground).ignoresSafeArea())
+        .background(Theme.background.ignoresSafeArea())
         .onAppear { captioner.start() }
         .onDisappear { captioner.stop() }
         .translationTask(downloadConfig) { session in

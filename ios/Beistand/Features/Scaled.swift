@@ -31,11 +31,11 @@ extension View {
 enum A11yColor {
     static func fill(_ c: Color) -> Color {
         switch c {
-        case .green: Color(red: 0.0, green: 0.45, blue: 0.18)    // ≈ 6:1
-        case .orange: Color(red: 0.70, green: 0.27, blue: 0.0)   // ≈ 5:1
-        case .red: Color(red: 0.77, green: 0.10, blue: 0.10)     // ≈ 6:1
-        case .blue: Color(red: 0.0, green: 0.33, blue: 0.80)     // ≈ 6.5:1
-        case .indigo: Color(red: 0.25, green: 0.22, blue: 0.68)  // ≈ 8:1
+        case .green: Theme.navy                                  // primary, Avelios navy ≈ 14:1
+        case .orange: Color(hex: 0x00735F)                       // deep Avelios teal ≈ 5.6:1
+        case .red: Color(red: 0.77, green: 0.10, blue: 0.10)     // ≈ 6:1, help stays red
+        case .blue: Theme.blue                                   // Avelios blue ≈ 5.8:1
+        case .indigo: Color(hex: 0x1B3F94)                       // mid navy ≈ 9:1
         case .gray: Color(white: 0.33)                           // ≈ 9:1
         default: c
         }

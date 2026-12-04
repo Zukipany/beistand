@@ -70,7 +70,7 @@ struct OnboardingView: View {
         .padding(20)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color(.systemBackground))
+        .background(Theme.background.ignoresSafeArea())
         .task { VolumeMonitor.shared.start(); _ = await Listener.requestPermission() }
         .onAppear {
             detected = SystemAccessibility.hints()
@@ -83,10 +83,12 @@ struct OnboardingView: View {
     private var welcome: some View {
         VStack(spacing: 24) {
             Spacer()
-            Text(tr("Welcome to Beistand", "Willkommen bei Beistand")).font(.largeTitle.bold()).multilineTextAlignment(.center)
-            Text(tr("What is your name?", "Wie heißen Sie?")).font(.title)
+            IconChip(systemImage: "hand.raised.fill", tint: Theme.teal, background: Theme.navy, size: 96)
+            Text(tr("Welcome to Beistand", "Willkommen bei Beistand")).font(.largeTitle.bold()).foregroundStyle(Theme.ink)
+                .multilineTextAlignment(.center)
+            Text(tr("What is your name?", "Wie heißen Sie?")).font(.title2).foregroundStyle(.secondary)
             TextField(tr("Your name", "Ihr Name"), text: $name)
-                .font(.title).textFieldStyle(.roundedBorder).textContentType(.givenName)
+                .font(.title).textContentType(.givenName).fieldStyle()
             if listener.isListening { Label(tr("Listening …", "Ich höre zu …"), systemImage: "mic.fill").font(.title3) }
             Spacer()
             BigButton(title: tr("Next", "Weiter"), color: .green) { next() }.disabled(name.trimmingCharacters(in: .whitespaces).isEmpty)
@@ -109,10 +111,14 @@ struct OnboardingView: View {
 
     private func question(_ q: Question) -> some View {
         VStack(spacing: 20) {
-            Text(tr("Question \((asked.firstIndex(of: step - 1) ?? 0) + 1) of \(asked.count)",
-                    "Frage \((asked.firstIndex(of: step - 1) ?? 0) + 1) von \(asked.count)")).font(.headline).foregroundStyle(.secondary)
+            let number = (asked.firstIndex(of: step - 1) ?? 0) + 1
+            VStack(spacing: 10) {
+                ProgressView(value: Double(number), total: Double(max(asked.count, 1))).tint(Theme.accent)
+                Text(tr("Question \(number) of \(asked.count)", "Frage \(number) von \(asked.count)"))
+                    .font(.headline).foregroundStyle(.secondary)
+            }
             Spacer()
-            Text(q.text).scaledFont(40, maxFactor: 1.6).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+            Text(q.text).scaledFont(38, maxFactor: 1.6).foregroundStyle(Theme.ink).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
             Spacer()
             ForEach(q.answers.indices, id: \.self) { i in
@@ -134,9 +140,11 @@ struct OnboardingView: View {
 
     private var contactForm: some View {
         VStack(spacing: 20) {
-            Text(tr("Who should we call when you need help?", "Wen sollen wir anrufen, wenn Sie Hilfe brauchen?")).font(.title.bold()).multilineTextAlignment(.center)
-            TextField(tr("Name, e.g. Anna", "Name, z. B. Anna"), text: $contactName).font(.title2).textFieldStyle(.roundedBorder)
-            TextField(tr("Phone number", "Telefonnummer"), text: $contactPhone).font(.title2).textFieldStyle(.roundedBorder)
+            IconChip(systemImage: "phone.fill", size: 72)
+            Text(tr("Who should we call when you need help?", "Wen sollen wir anrufen, wenn Sie Hilfe brauchen?")).font(.title.bold())
+                .foregroundStyle(Theme.ink).multilineTextAlignment(.center)
+            TextField(tr("Name, e.g. Anna", "Name, z. B. Anna"), text: $contactName).font(.title2).fieldStyle()
+            TextField(tr("Phone number", "Telefonnummer"), text: $contactPhone).font(.title2).fieldStyle()
                 .keyboardType(.phonePad).textContentType(.telephoneNumber)
             Text(tr("A relative can fill this in, too.", "Auch ein Angehöriger kann das ausfüllen.")).font(.body).foregroundStyle(.secondary)
             Spacer()
@@ -151,8 +159,11 @@ struct OnboardingView: View {
 
     // MARK: logic
 
+    /// The number without the spaces, dashes and brackets people type ("+49 151 2345678").
+    private var phoneDigits: String { contactPhone.filter { !" -/()".contains($0) } }
+
     private var phoneValid: Bool {
-        contactPhone.range(of: #"^\+[1-9]\d{6,14}$"#, options: .regularExpression) != nil
+        phoneDigits.range(of: #"^\+[1-9]\d{6,14}$"#, options: .regularExpression) != nil
     }
 
     private func ask(_ q: Question) {
@@ -188,7 +199,7 @@ struct OnboardingView: View {
 
     private func finish() {
         store.profile = Profile(userId: UUID().uuidString.lowercased(), name: name, language: Lang.code, modes: modes,
-                                contacts: [EmergencyContact(name: contactName, phone: contactPhone)])
+                                contacts: [EmergencyContact(name: contactName, phone: phoneDigits)])
         UserDefaults.standard.set(detected.map(\.mode.rawValue), forKey: "a11ySeen")
         SafetyService.shared.startMonitoring()
         Speaker.shared.say(tr("Thank you, \(name). Beistand is ready.", "Danke, \(name). Beistand ist bereit."))

@@ -17,13 +17,18 @@ struct HomeView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-            VStack(spacing: 16) {
+            VStack(alignment: .leading, spacing: 14) {
                 VolumeBanner()
+                Text(Date.now.formatted(.dateTime.weekday(.wide).day().month(.wide)))
+                    .font(.title3.weight(.medium)).foregroundStyle(.secondary)
+                    .padding(.horizontal, 4)
                 if let tip {
-                    Label(tip, systemImage: "cloud.sun.fill").font(.title3)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding().background(.yellow.opacity(0.25), in: RoundedRectangle(cornerRadius: 14))
+                    Card {
+                        HStack(alignment: .top, spacing: 14) {
+                            IconChip(systemImage: "cloud.sun.fill")
+                            Text(tip).font(.title3).foregroundStyle(Theme.ink).fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
                 }
                 if store.has(.sight) || store.has(.lowVision) {
                     BigButton(title: tr("I'm lost", "Ich habe mich verlaufen"), systemImage: "figure.walk.motion", color: .orange,
@@ -56,17 +61,31 @@ struct HomeView: View {
                                           "Fotografieren Sie einen Brief. Ich lese ihn in einfachen Worten vor.")) { showRead = true }
                 BigButton(title: tr("Help", "Hilfe"), systemImage: "sos", color: .red,
                           explanation: tr("Calls your emergency contact right away.", "Ruft sofort Ihren Notfallkontakt.")) { safety.requestHelp() }
-                Text(status).font(.title2).multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, minHeight: 70)
-                    .accessibilityHidden(status.isEmpty)
-                Button { showScam = true } label: {
-                    Label(tr("Is this a scam?", "Ist das Betrug?"), systemImage: "exclamationmark.shield").font(.title3)
-                        .frame(minHeight: 44)
+                if !status.isEmpty {
+                    Card {
+                        HStack(alignment: .top, spacing: 14) {
+                            IconChip(systemImage: "location.fill")
+                            Text(status).font(.title2).foregroundStyle(Theme.ink).fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                    .accessibilityElement(children: .combine)
                 }
+                Button { showScam = true } label: {
+                    Card {
+                        HStack(spacing: 14) {
+                            IconChip(systemImage: "exclamationmark.shield.fill")
+                            Text(tr("Is this a scam?", "Ist das Betrug?")).font(.title3.weight(.semibold)).foregroundStyle(Theme.ink)
+                            Spacer(minLength: 0)
+                            Image(systemName: "chevron.right").font(.body.weight(.semibold)).foregroundStyle(.tertiary)
+                        }
+                        .frame(minHeight: 44)
+                    }
+                }
+                .buttonStyle(PressableStyle())
             }
             .padding(16)
             }
+            .background(Theme.background.ignoresSafeArea())
             .navigationTitle(tr("Hello", "Hallo") + " \(store.profile?.name ?? "")")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {

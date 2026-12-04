@@ -22,17 +22,19 @@ struct BigButton: View {
             action()
         } label: {
             label
-                .padding(.horizontal, 24).padding(.vertical, 12)
+                .padding(.horizontal, 20).padding(.vertical, 14)
                 .frame(maxWidth: .infinity, minHeight: 88)
                 .foregroundStyle(.white)
-                .background(A11yColor.fill(color).opacity(enabled ? 1 : 0.45), in: RoundedRectangle(cornerRadius: 20))
+                .background(A11yColor.fill(color).opacity(enabled ? 1 : 0.4),
+                            in: RoundedRectangle(cornerRadius: Theme.corner, style: .continuous))
+                .shadow(color: A11yColor.fill(color).opacity(enabled ? 0.28 : 0), radius: 12, y: 6)
                 .overlay {
                     if contrast == .increased {
-                        RoundedRectangle(cornerRadius: 20).strokeBorder(Color.primary, lineWidth: 3)
+                        RoundedRectangle(cornerRadius: Theme.corner, style: .continuous).strokeBorder(Color.primary, lineWidth: 3)
                     }
                 }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressableStyle())
         .simultaneousGesture(LongPressGesture(minimumDuration: 0.8).onEnded { _ in
             Speaker.shared.say(explanation ?? title)
         })
@@ -40,7 +42,7 @@ struct BigButton: View {
     }
 
     @ViewBuilder private var label: some View {
-        let text = Text(title).scaledFont(30).lineLimit(4).minimumScaleFactor(0.7)
+        let text = Text(title).scaledFont(28, weight: .semibold).lineLimit(4).minimumScaleFactor(0.7)
             .fixedSize(horizontal: false, vertical: true)
         if typeSize.isAccessibilitySize {
             VStack(alignment: .leading, spacing: 6) {
@@ -50,7 +52,11 @@ struct BigButton: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         } else {
             HStack(spacing: 16) {
-                if let systemImage { Image(systemName: systemImage).scaledFont(36, weight: .semibold, maxFactor: 1.3) }
+                if let systemImage {
+                    Image(systemName: systemImage).scaledFont(26, weight: .semibold, maxFactor: 1.3)
+                        .frame(width: 56, height: 56)
+                        .background(.white.opacity(0.16), in: Circle())
+                }
                 text
                 Spacer(minLength: 0)
             }
