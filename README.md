@@ -2,6 +2,12 @@
 
 **One iPhone app that changes with what each person finds hard.** It acts as eyes for blind people, ears for deaf people and a patient helper for older people. More modes cover wheelchair users, memory loss, speech, calm and easy reading, seizures, tremor, low energy and deafblindness. One safety layer, with fall detection, a dropped-phone finder and a help ladder to an emergency contact, sits under every mode.
 
+<p align="center">
+  <img src="docs/screenshots/welcome.jpg" alt="Welcome: Beistand asks your name and speaks every step" width="30%">
+  <img src="docs/screenshots/question.jpg" alt="Setup: short questions about what is hard, never a diagnosis" width="30%">
+  <img src="docs/screenshots/home.jpg" alt="Home for older people: big buttons for I'm lost, Magnifier, Call family, Where am I, Read this and Help" width="30%">
+</p>
+
 *Beistand* is German for "support" or "someone standing by you". The app is built in Munich for hackaTUM 2026 (27–29 November 2026), and its data sources are Munich's, but most of it works anywhere.
 
 > **Status:** early, working prototype (November 2026). Everything listed as **built** below runs on an iPhone and is covered by tests; items marked **verified on simulator** have not yet been tried outdoors with real users. The AI features need API keys; without them the app falls back to on-phone or rule-based versions, so it never stops working.
